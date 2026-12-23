@@ -1,0 +1,537 @@
+---
+---
+
+// Colours are CSS custom properties so they can follow the visitor's system theme.
+// Dark is the default; the light set applies when the system prefers light.
+:root {
+  --bg: #0a1118;
+  --sidebar-bg: #070d12;
+  --code-bg: #080e14;
+  --text: #b8c5d9;
+  --header-color: #c5d5e8;
+  --primary-blue: #4b9fff;
+  --text-muted: #8b9bb2;
+  --overlay-weak: rgba(255, 255, 255, 0.05);
+  --overlay-border: rgba(255, 255, 255, 0.1);
+  --logo-border: transparent;
+  --show-sun: block;
+  --show-moon: none;
+  color-scheme: dark;
+}
+
+@mixin light-theme {
+  --bg: #ffffff;
+  --sidebar-bg: #f1f4f8;
+  --code-bg: #f4f6f9;
+  --text: #25395a;
+  --header-color: #0f2a52;
+  --primary-blue: #1a62c9;
+  --text-muted: #5a6f8c;
+  --overlay-weak: rgba(0, 0, 0, 0.04);
+  --overlay-border: rgba(0, 0, 0, 0.12);
+  --logo-border: var(--text-muted);
+  --show-sun: none;
+  --show-moon: block;
+  color-scheme: light;
+}
+
+// Follow the system unless the visitor has picked a theme with the toggle (data-theme on <html>).
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { @include light-theme; }
+}
+
+:root[data-theme="light"] { @include light-theme; }
+
+$background: var(--bg);
+$text: var(--text);
+$header-color: var(--header-color);
+$primary-blue: var(--primary-blue);
+$text-muted: var(--text-muted);
+$code-background: var(--code-bg);
+
+$sidebar-width: 200px;
+$content-max-width: 800px;
+$spacing: 1.5rem;
+$sidebar-padding: 1rem;
+
+body {
+  background: $background;
+  color: $text;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: $header-color;
+}
+
+a {
+  color: $primary-blue;
+  text-decoration: none;
+  
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sidebar {
+  background: var(--sidebar-bg);
+  padding: ($spacing * 0.75) ($spacing * 0.75) ($spacing * 0.75);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing * 0.5 $spacing;
+
+  .site-identity {
+    flex-shrink: 0;
+
+    h1 {
+      margin: 0;
+
+      img {
+        max-width: 54px;
+        box-sizing: border-box;
+        border: 1px solid var(--logo-border);
+        border-radius: 50%;
+        height: auto;
+        margin: 0;
+        display: block;
+      }
+    }
+  }
+
+  nav {
+    flex-basis: 100%;
+    order: 3;
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: $spacing * 0.5;
+      align-items: flex-end;
+    }
+  }
+
+  // Without JavaScript the menu stays open, since the burger could not close it.
+  .js & nav { display: none; }
+  .js &.nav-open nav { display: block; }
+
+  .controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: $spacing * 0.5;
+    order: 2;
+  }
+
+  .icon-button {
+    background: none;
+    padding: 0.6rem;
+    color: $header-color;
+    cursor: pointer;
+    line-height: 0;
+    border-radius: 50%;
+    border: 1px solid var(--text-muted);
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus:not(:focus-visible) { outline: none; }
+    &:focus-visible { outline: 2px solid $primary-blue; outline-offset: 2px; }
+
+    // Only where a real pointer exists; on touch screens :hover sticks after a tap.
+    @media (hover: hover) {
+      &:hover {
+        color: $primary-blue;
+        border-color: $primary-blue;
+      }
+    }
+
+    svg {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .theme-toggle {
+    .icon-sun { display: var(--show-sun); }
+    .icon-moon { display: var(--show-moon); }
+
+    // Text labels are for the desktop sidebar only.
+    .label-light, .label-dark { display: none; }
+  }
+
+  .menu-toggle { display: none; }
+  .js & .menu-toggle { display: block; }
+}
+
+main {
+  padding: 0 ($spacing * 0.75) ($spacing * 0.5);
+}
+
+footer {
+  padding: 0;
+  text-align: center;
+  color: $text-muted;
+  font-size: 0.9em;
+}
+
+blockquote {
+  border-left: 3px solid $primary-blue;
+  margin: $spacing 0;
+  padding: ($spacing * 0.5) $spacing;
+  background: var(--overlay-weak);
+  border-radius: 4px;
+}
+
+pre {
+  background: $code-background;
+  padding: $spacing;
+  border-radius: 4px;
+  border: 1px solid var(--overlay-border);
+  overflow-x: auto;
+  
+  code {
+    color: $text;
+  }
+}
+
+code {
+  background: $code-background;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.9em;
+  color: $text;
+}
+
+main img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  display: block;
+  margin: $spacing 0;
+}
+
+article {
+  margin-bottom: 0;
+
+  h1 {
+    margin-top: $spacing * 0.5;
+    text-align: left;
+  }
+
+  time {
+    color: $text-muted;
+    font-size: 0.9em;
+    display: block;
+    margin-bottom: $spacing * 0.5;
+    text-align: left;
+  }
+
+  .description {
+    margin-top: $spacing * 0.5;
+    text-align: left;
+  }
+}
+
+.article-search {
+  margin-top: $spacing;
+  margin-bottom: $spacing * 0.75;
+
+  .search-box {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.8em;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: $text-muted;
+    stroke-width: 2;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  input[type="search"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6em 2.2em 0.6em 2.4em;
+    font-size: 1em;
+    color: $text;
+    background: var(--code-bg);
+    border: 1px solid color-mix(in srgb, $text-muted 30%, transparent);
+    border-radius: 4px;
+
+    &:focus {
+      outline: none;
+      border-color: $primary-blue;
+    }
+
+    // Replaced by our own always-visible .search-clear-btn.
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 0.6em;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.6em;
+    height: 1.6em;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1em;
+    color: $text-muted;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      color: $text;
+      background: color-mix(in srgb, $text-muted 15%, transparent);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .description {
+    margin-top: $spacing * 0.5;
+    margin-bottom: 0;
+  }
+}
+
+.article-preview {
+  margin-bottom: $spacing * 2;
+  padding-bottom: $spacing * 2;
+  border-bottom: 1px solid color-mix(in srgb, $text-muted 20%, transparent);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .article-thumbnail {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: $spacing * 0.75;
+  }
+
+  .article-content {
+    flex: 1;
+  }
+
+  h2 {
+    margin-bottom: $spacing * 0.25;
+    margin-top: 0;
+
+    a {
+      color: $header-color;
+
+      &:hover {
+        color: $primary-blue;
+      }
+    }
+  }
+
+  time {
+    color: $text-muted;
+    font-size: 0.9em;
+    display: block;
+    margin-bottom: $spacing * 0.5;
+  }
+
+  .description {
+    margin-top: $spacing * 0.5;
+    margin-bottom: 0;
+  }
+}
+
+.tags {
+  margin: ($spacing * 0.5) 0;
+  text-align: left;
+
+  .tag {
+    display: inline-block;
+    background: color-mix(in srgb, $primary-blue 10%, transparent);
+    color: $primary-blue;
+    padding: 0.2em 0.8em;
+    border-radius: 3px;
+    font-size: 0.9em;
+    margin: 0 0.5em 0.5em 0;
+    cursor: default;
+    text-decoration: none;
+
+    &:hover {
+      background: color-mix(in srgb, $primary-blue 20%, transparent);
+    }
+  }
+
+  a.tag {
+    cursor: pointer;
+  }
+}
+
+.article-separator, hr {
+  border: 0;
+  height: 1px;
+  background: color-mix(in srgb, $text-muted 20%, transparent);
+  margin: $spacing 0;
+}
+
+@media (max-width: 899px) {
+  main {
+    img:first-of-type {
+      margin-top: 0;
+    }
+
+    p:first-of-type {
+      margin-top: 0;
+    }
+  }
+}
+
+@media (min-width: 900px) {
+  body {
+    display: grid;
+    grid-template-columns: $sidebar-width 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  
+  .sidebar {
+    position: fixed;
+    width: $sidebar-width;
+    height: 100vh;
+    overflow-y: auto;
+    padding: $spacing $sidebar-padding 0;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+
+    .site-identity {
+      text-align: center;
+
+      h1 img {
+        max-width: 140px;
+        margin: 0 auto;
+      }
+    }
+
+    nav {
+      margin-top: $spacing * 0.75;
+      flex-basis: auto;
+      order: 2;
+
+      ul { align-items: center; }
+    }
+
+    .js & nav { display: block; }
+
+    .controls {
+      order: 3;
+      margin: ($spacing * 0.5) 0 0;
+      justify-content: center;
+    }
+
+    // On desktop the toggle is a text link like the rest of the menu.
+    .theme-toggle {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      font: inherit;
+      color: $primary-blue;
+      line-height: inherit;
+
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+
+      svg { width: 1em; height: 1em; }
+      .label-light { display: var(--show-sun); }
+      .label-dark { display: var(--show-moon); }
+
+      &:hover { text-decoration: underline; }
+    }
+
+    .js & .menu-toggle { display: none; }
+  }
+  
+  main {
+    grid-column: 2;
+    padding: 0 $spacing ($spacing * 0.5);
+    margin-left: $spacing * 2;
+    max-width: $content-max-width;
+  }
+  
+  footer {
+    grid-column: 2;
+    margin-left: $spacing * 2;
+    max-width: $content-max-width;
+    padding: 0;
+  }
+
+  article {
+    h1, time, .description {
+      text-align: left;
+    }
+  }
+
+}
+
+/* Image Captions */
+img + em { margin-top:-1.5rem; display:block; }
+
+.track-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: $spacing;
+  margin-bottom: $spacing;
+
+  .prev, .next {
+    flex: 1;
+  }
+
+  .next {
+    text-align: right;
+  }
+}
+
+.youtube-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: $spacing 0;
+  border-radius: 4px;
+  overflow: hidden;
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}

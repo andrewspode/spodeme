@@ -1,0 +1,85 @@
+---
+layout: default
+---
+<article>
+  {% if page.title %}
+    <h1>{{ page.title }}</h1>
+  {% endif %}
+  
+  {% if page.description %}
+    <p class="description">{{ page.description }}</p>
+  {% endif %}
+
+  {% if page.date and page.collection != "music" %}
+    <time>{{ page.date | date: "%B %d, %Y" }}</time>
+  {% endif %}
+
+  {% if page.tags %}
+    {% assign all_tagged = site.articles | concat: site.games | concat: site.software | concat: site.music %}
+    <div class="tags">
+      {% for tag in page.tags %}
+        {% assign tag_count = 0 %}
+        {% for p in all_tagged %}
+          {% if p.tags contains tag %}
+            {% assign tag_count = tag_count | plus: 1 %}
+          {% endif %}
+        {% endfor %}
+        {% assign tag_slug = tag | slugify %}
+        {% assign tag_href = "" %}
+        {% if page.collection == "articles" %}
+          {% assign tag_href = "/articles/#" | append: tag_slug %}
+        {% elsif page.collection == "games" or page.collection == "software" %}
+          {% assign tag_href = "/software/#" | append: tag_slug %}
+        {% endif %}
+        {% if tag_href != "" and tag_count > 0 %}
+          <a class="tag" href="{{ tag_href }}">{{ tag }}</a>
+        {% else %}
+          <span class="tag">{{ tag }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if page.youtube %}
+    {% if page.youtube contains "youtu.be/" %}
+      {% assign youtube_id = page.youtube | split: "youtu.be/" | last | split: "?" | first %}
+    {% elsif page.youtube contains "v=" %}
+      {% assign youtube_id = page.youtube | split: "v=" | last | split: "&" | first %}
+    {% else %}
+      {% assign youtube_id = page.youtube %}
+    {% endif %}
+    {% include youtube.html id=youtube_id %}
+    {% if page.description %}
+      {% assign video_description = page.description %}
+    {% else %}
+      {% assign video_description = page.title | append: " by " | append: page.artist %}
+    {% endif %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      "name": {{ page.title | jsonify }},
+      "description": {{ video_description | jsonify }},
+      "thumbnailUrl": {{ "https://i.ytimg.com/vi/" | append: youtube_id | append: "/hqdefault.jpg" | jsonify }},
+      "embedUrl": {{ "https://www.youtube-nocookie.com/embed/" | append: youtube_id | jsonify }},
+      "contentUrl": {{ "https://www.youtube.com/watch?v=" | append: youtube_id | jsonify }}
+      {% if page.year %}, "uploadDate": {{ page.year | append: "-01-01" | jsonify }}{% endif %}
+    }
+    </script>
+  {% endif %}
+
+  {% if page.prev_track or page.next_track %}
+    <nav class="track-nav">
+      {% if page.prev_track %}
+        <a href="{{ page.prev_track.url }}" class="prev">&larr; {{ page.prev_track.title }}</a>
+      {% endif %}
+      {% if page.next_track %}
+        <a href="{{ page.next_track.url }}" class="next">{{ page.next_track.title }} &rarr;</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+  <hr class="article-separator">
+
+  {{ content }}
+</article>
